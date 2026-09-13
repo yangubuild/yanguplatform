@@ -1,7 +1,89 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
+import { FAQ_CATEGORIES } from "@/data/faqData";
 
 type Meta = { title: string; description: string; image?: string };
+
+const JSONLD_ID = "yangu-jsonld";
+
+function setJsonLd(data: object | null) {
+  let el = document.head.querySelector<HTMLScriptElement>(`script#${JSONLD_ID}`);
+  if (!data) {
+    el?.remove();
+    return;
+  }
+  if (!el) {
+    el = document.createElement("script");
+    el.type = "application/ld+json";
+    el.id = JSONLD_ID;
+    document.head.appendChild(el);
+  }
+  el.textContent = JSON.stringify(data);
+}
+
+function humanizeSegment(seg: string): string {
+  return decodeURIComponent(seg)
+    .replace(/[-_]+/g, " ")
+    .replace(/\b\w/g, (c) => c.toUpperCase())
+    .slice(0, 50);
+}
+
+function buildJsonLd(pathname: string, origin: string): object | null {
+  const graph: object[] = [];
+
+  // BreadcrumbList sitewide (skip on the bare homepage — single-level crumb adds nothing)
+  if (pathname !== "/") {
+    const segments = pathname.split("/").filter(Boolean);
+    graph.push({
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: `${origin}/`,
+        },
+        ...segments.map((seg, i) => ({
+          "@type": "ListItem",
+          position: i + 2,
+          name: humanizeSegment(seg),
+          item: `${origin}/${segments.slice(0, i + 1).join("/")}`,
+        })),
+      ],
+    });
+  }
+
+  if (pathname === "/help-center" || pathname === "/support") {
+    graph.push({
+      "@type": "FAQPage",
+      mainEntity: FAQ_CATEGORIES.flatMap((cat) =>
+        cat.faqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.q,
+          acceptedAnswer: { "@type": "Answer", text: faq.a },
+        })),
+      ),
+    });
+  }
+
+  if (pathname === "/blog" || pathname.startsWith("/blog/")) {
+    graph.push({
+      "@type": "Blog",
+      name: "Yangu Blog",
+      description:
+        "Guides, stories, and product updates from Yangu. Learn how to build, market, and grow an online business with AI.",
+      url: `${origin}/blog`,
+      publisher: {
+        "@type": "Organization",
+        name: "Yangu",
+        url: origin,
+      },
+    });
+  }
+
+  if (graph.length === 0) return null;
+  return { "@context": "https://schema.org", "@graph": graph };
+}
 
 const SITE = "Yangu";
 const DEFAULT: Meta = {
@@ -190,6 +272,7 @@ export default function RouteMeta() {
     setMeta("twitter:description", description);
     setMeta("og:type", pathname.startsWith("/blog/") ? "article" : "website", "property");
     const origin = typeof window !== "undefined" ? window.location.origin : "";
+    setJsonLd(buildJsonLd(pathname, origin));
     const imageUrl = `${origin}${image ?? DEFAULT.image}`;
     setMeta("og:image", imageUrl, "property");
     setMeta("og:image:width", "1200", "property");
