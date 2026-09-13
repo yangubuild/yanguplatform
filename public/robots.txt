@@ -61,7 +61,7 @@ Allow: /
 User-agent: FacebookBot
 Allow: /
 
-Sitemap: https://yangu.io/sitemap.xml
+Sitemap: https://yanguplatform.lovable.app/sitemap.xml
 
 User-agent: Facebot
 Allow: /
