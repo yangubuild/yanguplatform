@@ -1,13 +1,14 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
-type Meta = { title: string; description: string };
+type Meta = { title: string; description: string; image?: string };
 
 const SITE = "Yangu";
 const DEFAULT: Meta = {
   title: "Yangu — All-in-One AI Platform to Build & Grow Online",
   description:
     "Yangu is an all-in-one AI platform for creators, sellers, and influencers to build, market, and grow a business with live video, AI tools, and automation.",
+  image: "/og-images/homepage.png",
 };
 
 // Static route metadata. Keep titles <60 chars, descriptions 50–160.
@@ -17,21 +18,25 @@ const STATIC: Record<string, Meta> = {
     title: "Why Yangu — The AI platform built for creators",
     description:
       "Discover why creators, sellers, and influencers choose Yangu to build, market, and grow their business with AI-powered tools.",
+    image: "/og-images/about.png",
   },
   "/discover": {
     title: "Discover Yangu — Explore creators, shops & communities",
     description:
       "Explore creators, businesses, products, and communities on Yangu. Discover the people and brands shaping the next wave of online commerce.",
+    image: "/og-images/features.png",
   },
   "/discover-yangu": {
     title: "Discover Yangu — Explore creators, shops & communities",
     description:
       "Explore creators, businesses, products, and communities on Yangu. Discover the people and brands shaping the next wave of online commerce.",
+    image: "/og-images/features.png",
   },
   "/blog": {
     title: "Yangu Blog — Tips for creators and online sellers",
     description:
       "Guides, stories, and product updates from Yangu. Learn how to build, market, and grow an online business with AI.",
+    image: "/og-images/blog.png",
   },
   "/affiliates": {
     title: "Yangu Affiliates — Earn by promoting Yangu",
@@ -42,16 +47,19 @@ const STATIC: Record<string, Meta> = {
     title: "Yangu Community — Connect with creators worldwide",
     description:
       "Join the Yangu community to connect with creators, sellers, and influencers building the future of online business.",
+    image: "/og-images/community.png",
   },
   "/support": {
     title: "Yangu Support — Get help with your account",
     description:
       "Get help with Yangu. Browse guides, contact support, and find answers to common questions about building your business.",
+    image: "/og-images/help-center.png",
   },
   "/help-center": {
     title: "Yangu Help Center — Guides & answers",
     description:
       "Browse the Yangu Help Center for guides, tutorials, and answers about using the AI platform for creators and sellers.",
+    image: "/og-images/help-center.png",
   },
   "/updates": {
     title: "Platform Updates — What's new on Yangu",
@@ -166,7 +174,7 @@ export default function RouteMeta() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    const { title, description } = deriveMeta(pathname);
+    const { title, description, image } = deriveMeta(pathname);
     const canonical =
       typeof window !== "undefined"
         ? `${window.location.origin}${pathname}`
@@ -180,6 +188,15 @@ export default function RouteMeta() {
     setMeta("og:url", canonical, "property");
     setMeta("twitter:title", title);
     setMeta("twitter:description", description);
+    setMeta("og:type", pathname.startsWith("/blog/") ? "article" : "website", "property");
+    const origin = typeof window !== "undefined" ? window.location.origin : "";
+    const imageUrl = `${origin}${image ?? DEFAULT.image}`;
+    setMeta("og:image", imageUrl, "property");
+    setMeta("og:image:width", "1200", "property");
+    setMeta("og:image:height", "630", "property");
+    setMeta("og:image:alt", title, "property");
+    setMeta("twitter:image", imageUrl);
+    setMeta("twitter:image:alt", title);
   }, [pathname]);
 
   return null;
