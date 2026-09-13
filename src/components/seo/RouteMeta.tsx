@@ -272,6 +272,7 @@ export default function RouteMeta() {
     setMeta("twitter:description", description);
     setMeta("og:type", pathname.startsWith("/blog/") ? "article" : "website", "property");
     const origin = typeof window !== "undefined" ? window.location.origin : "";
+    setJsonLd(buildJsonLd(pathname, origin));
     const imageUrl = `${origin}${image ?? DEFAULT.image}`;
     setMeta("og:image", imageUrl, "property");
     setMeta("og:image:width", "1200", "property");
