@@ -3969,6 +3969,72 @@ export type Database = {
           },
         ]
       }
+      cau_account_links: {
+        Row: {
+          cau_user_id: string
+          linked_at: string
+          linked_via: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cau_user_id: string
+          linked_at?: string
+          linked_via?: string | null
+          user_id: string
+        }
+        Update: {
+          cau_user_id?: string
+          linked_at?: string
+          linked_via?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      cau_link_tickets: {
+        Row: {
+          cau_email: string
+          cau_user_id: string
+          expires_at: string
+          ticket_hash: string
+          used_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          cau_email: string
+          cau_user_id: string
+          expires_at: string
+          ticket_hash: string
+          used_at?: string | null
+        }
+        Update: {
+          cau_email?: string
+          cau_user_id?: string
+          expires_at?: string
+          ticket_hash?: string
+          used_at?: string | null
+        }
+        Relationships: []
+      }
+      cau_sso_sessions: {
+        Row: {
+          created_at: string
+          session_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          session_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          session_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       certificates: {
         Row: {
           certificate_code: string
@@ -8997,6 +9063,7 @@ export type Database = {
           free_videos_used: number
           id: string
           last_onboarding_reminder_sent_at: string | null
+          onboarding_answers: Json | null
           onboarding_completed: boolean
           onboarding_completed_at: string | null
           onboarding_started_at: string | null
@@ -9028,6 +9095,7 @@ export type Database = {
           free_videos_used?: number
           id: string
           last_onboarding_reminder_sent_at?: string | null
+          onboarding_answers?: Json | null
           onboarding_completed?: boolean
           onboarding_completed_at?: string | null
           onboarding_started_at?: string | null
@@ -9058,6 +9126,7 @@ export type Database = {
           free_videos_used?: number
           id?: string
           last_onboarding_reminder_sent_at?: string | null
+          onboarding_answers?: Json | null
           onboarding_completed?: boolean
           onboarding_completed_at?: string | null
           onboarding_started_at?: string | null
@@ -13491,6 +13560,10 @@ export type Database = {
       increment_action_usage: {
         Args: { p_action_key: string }
         Returns: number
+      }
+      is_cau_session_allowed: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
       }
       is_dashboard_allowed: { Args: { _user_id: string }; Returns: boolean }
       is_drive_connected: { Args: Record<PropertyKey, never>; Returns: boolean }
